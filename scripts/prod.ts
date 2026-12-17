@@ -12,16 +12,16 @@ const main = async () => {
   try {
     console.log("Seeding database");
 
-    // Delete all existing data
-    await Promise.all([
-      db.delete(schema.userProgress),
-      db.delete(schema.challenges),
-      db.delete(schema.units),
-      db.delete(schema.lessons),
-      db.delete(schema.courses),
-      db.delete(schema.challengeOptions),
-      db.delete(schema.userSubscription),
-    ]);
+    // Child rows first. Parallel deletes hit foreign keys and can
+    // leave courses in place with no units or lessons.
+    await db.delete(schema.challengeProgress);
+    await db.delete(schema.challengeOptions);
+    await db.delete(schema.challenges);
+    await db.delete(schema.lessons);
+    await db.delete(schema.units);
+    await db.delete(schema.userProgress);
+    await db.delete(schema.userSubscription);
+    await db.delete(schema.courses);
 
     // Insert courses
     const courses = await db

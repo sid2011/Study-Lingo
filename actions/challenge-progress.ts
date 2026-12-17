@@ -18,7 +18,7 @@ export const upsertChallengeProgress = async (challengeId: number) => {
   const userSubscription = await getUserSubscription();
 
   if (!currentUserProgress) throw new Error("User progress not found.");
-
+//check
   const challenge = await db.query.challenges.findFirst({
     where: eq(challenges.id, challengeId),
   });
