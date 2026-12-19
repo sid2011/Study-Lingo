@@ -1,25 +1,6 @@
 {
-  "$schema": "https://vercel.sh",
-  "services": {
-    "app": {
-      "root": ".",
-      "framework": "nextjs",
-      "installCommand": "npx pnpm@11 install",
-      "buildCommand": "npx pnpm@11 build"
-    },
-    "clerk-nextjs": {
-      "root": "clerk-nextjs",
-      "framework": "nextjs",
-      "installCommand": "npx pnpm@11 install",
-      "buildCommand": "npx pnpm@11 build"
-    }
-  },
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": {
-        "service": "app"
-      }
-    }
-  ]
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": "pnpm install",
+  "buildCommand": "pnpm build"
 }

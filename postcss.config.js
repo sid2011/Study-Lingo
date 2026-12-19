@@ -6,4 +6,4 @@ const config = {
   },
 };
 
-export default config; // Use module.exports = config; if your file ends in .js without "type": "module" in package.json
+module.exports = config;

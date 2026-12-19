@@ -59,6 +59,9 @@
     "tsx": "^4.23.15",
     "typescript": "^6"
   },
+  "engines": {
+    "node": "22.x"
+  },
   "packageManager": "pnpm@11.11.0",
   "author": {
     "name": "Sanidhya Kumar Verma",
