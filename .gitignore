@@ -40,3 +40,6 @@ next-env.d.ts
 # testing tools
 /ngrok
 /stripe
+
+# local textbook files (never commit copyrighted/generated source files)
+/textbooks
