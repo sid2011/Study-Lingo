@@ -3,11 +3,15 @@
   "services": {
     "app": {
       "root": ".",
-      "framework": "nextjs"
+      "framework": "nextjs",
+      "installCommand": "pnpm install",
+      "buildCommand": "pnpm build"
     },
     "clerk-nextjs": {
       "root": "clerk-nextjs",
-      "framework": "nextjs"
+      "framework": "nextjs",
+      "installCommand": "pnpm install",
+      "buildCommand": "pnpm build"
     }
   },
   "rewrites": [
