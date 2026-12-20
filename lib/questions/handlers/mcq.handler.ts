@@ -17,7 +17,7 @@ export class McqHandler
       throw new Error("MCQ payload must be a plain object.");
     }
 
-    const { options, correct_index } = payload;
+    const { options, correct_index, question } = payload;
 
     if (!Array.isArray(options) || options.length === 0) {
       throw new Error("MCQ payload must have a non-empty options array.");
@@ -40,7 +40,12 @@ export class McqHandler
       );
     }
 
+    if (question !== undefined && typeof question !== "string") {
+      throw new Error("MCQ question must be a string when provided.");
+    }
+
     return {
+      ...(question ? { question } : {}),
       options: [...options],
       correct_index,
     };
@@ -49,6 +54,7 @@ export class McqHandler
   toStudentView(payload: unknown): McqStudentView {
     const validated = this.validatePayload(payload);
     return {
+      ...(validated.question ? { question: validated.question } : {}),
       options: [...validated.options],
     };
   }

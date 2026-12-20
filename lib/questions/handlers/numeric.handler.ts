@@ -18,7 +18,7 @@ export class NumericHandler
       throw new Error("numeric payload must be a plain object.");
     }
 
-    const { value, unit, tolerance, formula_used } = payload;
+    const { value, unit, tolerance, formula_used, question } = payload;
 
     if (typeof value !== "number" || !Number.isFinite(value)) {
       throw new Error("numeric payload value must be a finite number.");
@@ -44,7 +44,12 @@ export class NumericHandler
       );
     }
 
+    if (question !== undefined && typeof question !== "string") {
+      throw new Error("numeric question must be a string when provided.");
+    }
+
     return {
+      ...(question ? { question } : {}),
       value,
       unit,
       tolerance,
@@ -55,6 +60,7 @@ export class NumericHandler
   toStudentView(payload: unknown): NumericStudentView {
     const validated = this.validatePayload(payload);
     return {
+      ...(validated.question ? { question: validated.question } : {}),
       unit: validated.unit,
     };
   }

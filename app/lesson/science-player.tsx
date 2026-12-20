@@ -79,11 +79,13 @@ export const SciencePlayer = ({
   const question =
     wrongCount % 2 === 1 && step.alternative ? step.alternative : step.primary!;
 
-  const view = (question.view ?? {}) as {
+    const view = (question.view ?? {}) as {
+    question?: string;
     options?: string[];
     text_with_blank?: string;
     unit?: string;
   };
+  
 
   const hasAnswer =
     question.type === "mcq"
@@ -197,7 +199,11 @@ export const SciencePlayer = ({
         percentage={percentage}
         hasActiveSubscription={hasActiveSubscription}
       />
-
+            {view.question && (
+              <h2 className="text-lg font-bold text-neutral-700 lg:text-2xl">
+                {view.question}
+              </h2>
+            )}
       <div className="flex-1">
         <div className="flex h-full items-center justify-center">
           <div className="flex w-full flex-col gap-y-6 px-6 lg:w-[600px] lg:px-0">

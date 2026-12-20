@@ -16,10 +16,12 @@ export interface QuestionTypeHandler<
 export interface McqPayload {
   options: string[];
   correct_index: number;
+    question?: string;
 }
 
 export interface McqStudentView {
   options: string[];
+    question?: string;
 }
 
 export interface McqAnswer {
@@ -34,6 +36,7 @@ export interface FillBlankPayload {
 
 export interface FillBlankStudentView {
   text_with_blank: string;
+    question?: string;
 }
 
 export interface FillBlankAnswer {
@@ -45,6 +48,7 @@ export interface NumericPayload {
   unit: string;
   tolerance: number;
   formula_used: string;
+    question?: string;
 }
 
 export interface NumericStudentView {

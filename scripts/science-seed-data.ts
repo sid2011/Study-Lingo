@@ -723,7 +723,54 @@ export function validateSeedData(
   registry: QuestionTypeRegistry = createDefaultQuestionTypeRegistry()
 ): number {
   let validatedCount = 0;
+// Question text for the demo MCQ and numeric questions.
+// Key: subject slug . chapter order . topic order . step order . role
+const QUESTION_TEXT: Record<string, string> = {
+  "physics.1.1.1.primary":
+    "A cyclist covers 120 m in 15 s. What is the average speed?",
+  "physics.1.1.1.alternative": "Which unit is used to measure speed in SI?",
+  "physics.1.1.2.primary":
+    "A car's velocity changes from 4 m/s to 20 m/s in 4 s. What is its acceleration?",
+  "physics.1.1.3.primary":
+    "A cart starts from rest and accelerates at 3 m/s^2 for 5 s. What is its final velocity?",
+  "physics.1.2.1.primary":
+    "A 5 kg object accelerates at 2 m/s^2. What net force acts on it?",
+  "physics.1.2.1.alternative": "What is the SI unit of force?",
+  "physics.1.2.2.primary":
+    "What is the weight of a 4 kg object near Earth's surface (g = 9.8 m/s^2)?",
+  "physics.1.2.3.primary": "Action and reaction forces act on which of these?",
+  "chemistry.1.1.1.primary": "Which particle carries a negative charge?",
+  "chemistry.1.1.2.primary":
+    "How many hydrogen atoms are in one molecule of H2O?",
+  "chemistry.1.1.3.primary":
+    "Carbon has 6 protons and 6 neutrons. What is its mass number?",
+  "chemistry.1.2.1.alternative": "Which of these pH values is acidic?",
+  "chemistry.1.2.2.primary":
+    "What colour does blue litmus paper turn in an acid?",
+  "biology.1.1.1.alternative": "Who first used the word 'cell'?",
+  "biology.1.1.2.primary":
+    "Which part of the cell releases energy from nutrients?",
+  "biology.1.1.3.primary":
+    "Which structure is found in plant cells but not in animal cells?",
+  "biology.1.2.1.alternative":
+    "Where in a plant cell does photosynthesis take place?",
+  "biology.1.2.2.primary": "What is the main job of chlorophyll?",
+};
 
+for (const subject of SCIENCE_SEED_DATA) {
+  for (const chapter of subject.chapters) {
+    for (const topic of chapter.topics) {
+      for (const step of topic.steps) {
+        for (const q of step.questions) {
+          const key = `${subject.slug}.${chapter.order}.${topic.order}.${step.order}.${q.role}`;
+          const text = QUESTION_TEXT[key];
+
+          if (text && q.type !== "fill_blank") q.payload.question = text;
+        }
+      }
+    }
+  }
+}
   for (const subject of data) {
     for (const chapter of subject.chapters) {
       for (const topic of chapter.topics) {
