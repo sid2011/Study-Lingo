@@ -4,9 +4,19 @@ import { redirect } from "next/navigation";
 import { getLesson, getUserProgress, getUserSubscription } from "@/db/queries";
 
 import { Quiz } from "./quiz";
+import { ScienceLesson } from "./science-lesson";
 
-const LessonPage = async () => {
+type LessonPageProps = {
+  searchParams: Promise<{ topic?: string }>;
+};
+
+const LessonPage = async ({ searchParams }: LessonPageProps) => {
   await auth.protect();
+
+  const { topic } = await searchParams;
+
+  if (topic && Number.isInteger(Number(topic)))
+    return <ScienceLesson topicId={Number(topic)} />;
 
   const lessonData = getLesson();
   const userProgressData = getUserProgress();

@@ -33,7 +33,7 @@ export const upsertUserProgress = async (courseId: number) => {
     await db
       .update(userProgress)
       .set({
-        activeCourseId: courseId,
+        activeCourseId: null,
         userName: user.firstName || "User",
         userImageSrc: user.imageUrl || "/mascot.svg",
       })

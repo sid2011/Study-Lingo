@@ -16,6 +16,7 @@ type LessonButtonProps = {
   locked?: boolean;
   current?: boolean;
   percentage: number;
+    href?: string;
 };
 
 export const LessonButton = ({
@@ -25,6 +26,7 @@ export const LessonButton = ({
   locked,
   current,
   percentage,
+    href: hrefOverride,
 }: LessonButtonProps) => {
   const cycleLength = 8;
   const cycleIndex = index % cycleLength;
@@ -44,7 +46,7 @@ export const LessonButton = ({
 
   const Icon = isCompleted ? Check : isLast ? Crown : Star;
 
-  const href = isCompleted ? `/lesson/${id}` : "/lesson";
+  const href = hrefOverride ?? (isCompleted ? `/lesson/${id}` : "/lesson");
 
   return (
     <Link

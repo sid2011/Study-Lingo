@@ -1,5 +1,6 @@
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
+import { ScienceLearn } from "./science-learn";
 
 import { FeedWrapper } from "@/components/feed-wrapper";
 import { Promo } from "@/components/promo";
@@ -19,7 +20,9 @@ import { Unit } from "./unit";
 
 const LearnPage = async () => {
   await auth.protect();
+  const progressForRouting = await getUserProgress();
 
+  if (progressForRouting?.activeSubjectId) return <ScienceLearn />;
   const userProgressData = getUserProgress();
   const courseProgressData = getCourseProgress();
   const lessonPercentageData = getLessonPercentage();
