@@ -5,8 +5,18 @@ import { and, count, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 import db from "@/db/drizzle";
-import { attempts, questions, stepProgress, steps, topics } from "@/db/schema";
+import { getUserProgress, getUserSubscription } from "@/db/queries";
+import {
+  attempts,
+  questions,
+  stepProgress,
+  steps,
+  topics,
+  userProgress,
+} from "@/db/schema";
 import { getHandler } from "@/lib/science-handlers";
+
+const POINTS_PER_STEP = 10;
 
 export const submitScienceAnswer = async (
   questionId: number,
@@ -39,6 +49,15 @@ export const submitScienceAnswer = async (
 
   if (!handler) throw new Error("Unsupported question type.");
 
+  const progress = await getUserProgress();
+  const subscription = await getUserSubscription();
+
+  if (!progress) throw new Error("User progress not found.");
+
+  const isPro = !!subscription?.isActive;
+
+  if (!isPro && progress.hearts === 0) return { error: "hearts" as const };
+
   let isCorrect = false;
 
   try {
@@ -49,11 +68,21 @@ export const submitScienceAnswer = async (
 
   const stepId = row.question.stepId;
 
+  const [existing] = await db
+    .select({ status: stepProgress.status })
+    .from(stepProgress)
+    .where(
+      and(eq(stepProgress.userId, userId), eq(stepProgress.stepId, stepId))
+    );
+
+  const alreadyCompleted = existing?.status === "completed";
+
   const [previous] = await db
     .select({ value: count() })
     .from(attempts)
     .where(and(eq(attempts.userId, userId), eq(attempts.stepId, stepId)));
 
+      const attemptsBefore = Number(previous?.value ?? 0);
   await db.insert(attempts).values({
     userId,
     questionId,
@@ -85,7 +114,31 @@ export const submitScienceAnswer = async (
       );
   }
 
-  revalidatePath("/learn");
+  // XP only the first time a step is completed. A heart is lost only for a wrong
+  // answer on a step that is not completed yet (practice is free), never for subscribers.
+  const pointsEarned = isCorrect && !alreadyCompleted ? POINTS_PER_STEP : 0;
+    const loseHeart = !isCorrect && attemptsBefore === 0 && !isPro;
+  const newHearts = loseHeart
+    ? Math.max(progress.hearts - 1, 0)
+    : progress.hearts;
 
-  return { isCorrect, explanation: row.question.explanation };
+  if (pointsEarned > 0 || loseHeart) {
+    await db
+      .update(userProgress)
+      .set({ hearts: newHearts, points: progress.points + pointsEarned })
+      .where(eq(userProgress.userId, userId));
+  }
+
+  revalidatePath("/learn");
+  revalidatePath("/quests");
+  revalidatePath("/leaderboard");
+  revalidatePath("/shop");
+
+  return {
+    error: null,
+    isCorrect,
+    explanation: row.question.explanation,
+    hearts: newHearts,
+    pointsEarned,
+  };
 };
