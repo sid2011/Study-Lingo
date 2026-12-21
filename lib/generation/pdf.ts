@@ -19,3 +19,11 @@ export async function extractTextFromBuffer(
     `Unsupported file type for "${filename}". Only .txt, .md, and .pdf files are supported.`
   );
 }
+export async function extractPagesFromPdf(
+  buffer: Uint8Array
+): Promise<string[]> {
+  const { extractText, getDocumentProxy } = await import("unpdf");
+  const pdf = await getDocumentProxy(buffer);
+  const { text } = await extractText(pdf, { mergePages: false });
+  return Array.isArray(text) ? text : [text];
+}

@@ -11,6 +11,7 @@ export function makeValidRawTopic() {
         formula: "v = d / t",
         primary_question: {
           type: "numeric",
+          question: "An object covers 120 m in 15 s. What is its speed?",
           value: 8,
           unit: "m/s",
           tolerance: 0.1,
@@ -30,6 +31,7 @@ export function makeValidRawTopic() {
         formula: null,
         primary_question: {
           type: "mcq",
+          question: "What is the SI unit of speed?",
           options: ["m/s", "kg", "N", "J"],
           correct_index: 0,
           explanation: "Meters divided by seconds gives meters per second.",

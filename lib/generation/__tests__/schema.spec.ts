@@ -1,4 +1,4 @@
-import { validateGeneratedTopic } from "../schema";
+﻿import { validateGeneratedTopic } from "../schema";
 import { makeValidRawTopic } from "./fixtures";
 
 describe("validateGeneratedTopic", () => {
@@ -9,12 +9,14 @@ describe("validateGeneratedTopic", () => {
 
     expect(result.data.steps).toHaveLength(3);
     expect(result.data.steps[0].primary_question.payload).toEqual({
+      question: "An object covers 120 m in 15 s. What is its speed?",
       value: 8,
       unit: "m/s",
       tolerance: 0.1,
       formula_used: "v = d / t",
     });
     expect(result.data.steps[1].primary_question.payload).toEqual({
+      question: "What is the SI unit of speed?",
       options: ["m/s", "kg", "N", "J"],
       correct_index: 0,
     });

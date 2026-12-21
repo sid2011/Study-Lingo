@@ -1,4 +1,4 @@
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 
 import type { GeminiClient, GeminiGenerateRequest } from "./types";
 
@@ -6,6 +6,9 @@ export interface GeminiEnvConfig {
   apiKey: string;
   model: string;
 }
+
+// Covers thinking plus the JSON answer. Stops a runaway reply early.
+const MAX_OUTPUT_TOKENS = 16000;
 
 export function getGeminiConfigFromEnv(
   env: NodeJS.ProcessEnv = process.env
@@ -42,9 +45,20 @@ export function createGeminiClientFromEnv(
         config: {
           responseMimeType: "application/json",
           responseSchema: request.responseSchema,
-          temperature: 0.2,
+          maxOutputTokens: MAX_OUTPUT_TOKENS,
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
         },
       });
+
+      const usage = response.usageMetadata;
+      const finishReason = response.candidates?.[0]?.finishReason;
+      console.log(
+        `    Gemini: finish=${finishReason} output=${usage?.candidatesTokenCount ?? 0} thinking=${usage?.thoughtsTokenCount ?? 0}`
+      );
+
+      if (finishReason === "MAX_TOKENS") {
+        throw new Error("Gemini reply was cut off at the output token limit.");
+      }
 
       const text = response.text;
       if (!text || text.trim().length === 0) {
