@@ -176,6 +176,7 @@ export const getSciencePlayerData = cache(async (topicId: number) => {
         id: step.id,
         title: step.title,
         theory: step.theoryMarkdown,
+         spoken: step.spokenText ?? null,
         formula: step.formula ?? null,
         primary: primary ? toView(primary) : null,
         alternative: alternative ? toView(alternative) : null,

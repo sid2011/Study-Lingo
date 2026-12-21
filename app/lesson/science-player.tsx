@@ -15,6 +15,7 @@ import { useHeartsModal } from "@/store/use-hearts-modal";
 
 import { Footer } from "./footer";
 import { Header } from "./header";
+import { ListenButton } from "./listen-button";
 import { ResultCard } from "./result-card";
 
 type QuestionView = { id: number; type: string; view: unknown };
@@ -23,6 +24,7 @@ type PlayerStep = {
   id: number;
   title: string;
   theory: string;
+  spoken: string | null;
   formula: string | null;
   primary: QuestionView | null;
   alternative: QuestionView | null;
@@ -132,7 +134,15 @@ export const SciencePlayer = ({
     question.type === "fill_blank"
       ? (view.text_with_blank ?? "")
       : (view.question ?? "");
-
+const questionSpeech =
+    question.type === "mcq"
+      ? [
+          view.question,
+          ...(view.options ?? []).map((o, i) => `Option ${i + 1}. ${o}`),
+        ]
+          .filter(Boolean)
+          .join(". ")
+      : title;
   const hasAnswer =
     question.type === "mcq"
       ? selectedIndex !== undefined
@@ -222,6 +232,10 @@ export const SciencePlayer = ({
               <h1 className="text-center text-lg font-bold text-neutral-700 lg:text-start lg:text-3xl">
                 {step.title}
               </h1>
+              <ListenButton
+                key={`theory-${step.id}`}
+                text={step.spoken ?? step.theory}
+              />
               <div className="whitespace-pre-wrap text-neutral-700 lg:text-lg">
                 {step.theory}
               </div>
@@ -266,7 +280,7 @@ export const SciencePlayer = ({
             <h1 className="text-center text-lg font-bold text-neutral-700 lg:text-start lg:text-3xl">
               {title}
             </h1>
-
+       <ListenButton key={`q-${question.id}`} text={questionSpeech} />
             <div>
               {question.type === "mcq" && (
                 <div className="grid gap-2">
@@ -344,7 +358,7 @@ export const SciencePlayer = ({
               >
                 Review theory
               </button>
-
+              
               {status === "wrong" && wrongCount >= 3 && (
                 <button
                   type="button"
