@@ -1,0 +1,8 @@
+﻿C:\Users\sidha\OneDrive\Documents\Desktop\STUDY LINGO\Study-Lingo\app\lesson\listen-button.tsx:5: import { Pause, Play, Square, Volume2 } from "lucide-react";
+C:\Users\sidha\OneDrive\Documents\Desktop\STUDY LINGO\Study-Lingo\app\lesson\listen-button.tsx:80: <Volume2 className="h-5 w-5" />
+C:\Users\sidha\OneDrive\Documents\Desktop\STUDY LINGO\Study-Lingo\lib\tts\tts-service.ts:8: const synth = (): SpeechSynthesis | null =>
+C:\Users\sidha\OneDrive\Documents\Desktop\STUDY LINGO\Study-Lingo\lib\tts\tts-service.ts:9: typeof window !== "undefined" && "speechSynthesis" in window
+C:\Users\sidha\OneDrive\Documents\Desktop\STUDY LINGO\Study-Lingo\lib\tts\tts-service.ts:10: ? window.speechSynthesis
+C:\Users\sidha\OneDrive\Documents\Desktop\STUDY LINGO\Study-Lingo\lib\tts\tts-service.ts:33: const pickVoice = (): SpeechSynthesisVoice | null => {
+C:\Users\sidha\OneDrive\Documents\Desktop\STUDY LINGO\Study-Lingo\lib\tts\tts-service.ts:39: const lang = (v: SpeechSynthesisVoice) =>
+C:\Users\sidha\OneDrive\Documents\Desktop\STUDY LINGO\Study-Lingo\lib\tts\tts-service.ts:63: const utterance = new SpeechSynthesisUtterance(text);

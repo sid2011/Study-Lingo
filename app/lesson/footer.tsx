@@ -6,6 +6,7 @@ import { useKey, useMedia } from "react-use";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
+import { ListenButton } from "./listen-button";
 
 type FooterProps = {
   onCheck: () => void;

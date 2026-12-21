@@ -3,7 +3,7 @@ import Image from "next/image";
 
 import { Progress } from "@/components/ui/progress";
 import { useExitModal } from "@/store/use-exit-modal";
-
+import { ListenButton } from "./listen-button";
 type HeaderProps = {
   hearts: number;
   percentage: number;

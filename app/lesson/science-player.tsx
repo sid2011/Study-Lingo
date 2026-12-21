@@ -7,6 +7,8 @@ import { useRouter } from "next/navigation";
 import Confetti from "react-confetti";
 import { useAudio, useWindowSize } from "react-use";
 import { toast } from "sonner";
+import { ResultCard } from "./result-card";
+import { ListenButton } from "./listen-button";
 
 import { submitScienceAnswer } from "@/actions/science-lesson";
 import { Button } from "@/components/ui/button";
@@ -15,7 +17,6 @@ import { useHeartsModal } from "@/store/use-hearts-modal";
 
 import { Footer } from "./footer";
 import { Header } from "./header";
-import { ResultCard } from "./result-card";
 
 type QuestionView = { id: number; type: string; view: unknown };
 
@@ -247,6 +248,7 @@ export const SciencePlayer = ({
               <h1 className="text-center text-lg font-bold text-neutral-700 lg:text-start lg:text-3xl">
                 {step.title}
               </h1>
+              <ListenButton text={`${step.title}. ${step.theory}`} />
               <div className="whitespace-pre-wrap text-neutral-700 lg:text-lg">
                 {step.theory}
               </div>
@@ -291,7 +293,7 @@ export const SciencePlayer = ({
             <h1 className="text-center text-lg font-bold text-neutral-700 lg:text-start lg:text-3xl">
               {title}
             </h1>
-
+             <ListenButton text={title} />
             <div>
               {question.type === "mcq" && (
                 <div className="grid gap-2">
