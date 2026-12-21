@@ -22,6 +22,7 @@ export const MAX_MCQ_OPTIONS = 4;
 export const rawQuestionSchema = z.object({
   type: z.string().min(1),
   explanation: z.string().min(1),
+  question: z.string().nullable().optional(),
   difficulty: z.enum(["easy", "medium"]),
   // mcq fields
   options: z.array(z.string()).nullable().optional(),
@@ -61,6 +62,11 @@ const geminiQuestionResponseSchema = {
       type: Type.STRING,
       enum: ["mcq", "fill_blank", "numeric"],
       description: "Question type.",
+    },question: {
+      type: Type.STRING,
+      nullable: true,
+      description:
+        "mcq and numeric only: the full question text shown to the student, including every number needed to answer.",
     },
     explanation: {
       type: Type.STRING,
@@ -191,6 +197,7 @@ function mapRawQuestionToPayload(raw: RawQuestion): Record<string, unknown> {
   switch (raw.type) {
     case "mcq":
       return {
+        question: raw.question,
         options: raw.options,
         correct_index: raw.correct_index,
       };
@@ -202,6 +209,7 @@ function mapRawQuestionToPayload(raw: RawQuestion): Record<string, unknown> {
       };
     case "numeric":
       return {
+        question: raw.question,
         value: raw.value,
         unit: raw.unit,
         tolerance: raw.tolerance,
@@ -211,7 +219,6 @@ function mapRawQuestionToPayload(raw: RawQuestion): Record<string, unknown> {
       return {};
   }
 }
-
 export type ValidationResult =
   | { ok: true; data: NormalizedGeneratedTopic }
   | { ok: false; errors: string[] };
@@ -291,7 +298,14 @@ export function validateGeneratedTopic(
         errors.push(`${prefix}.${label}: ${message}`);
         return null;
       }
-
+            if (rawQuestion.type === "mcq" || rawQuestion.type === "numeric") {
+        const q = validatedPayload.question;
+        if (typeof q !== "string" || q.trim().length === 0) {
+          errors.push(
+            `${prefix}.${label}: ${rawQuestion.type} question must include a non-empty "question" text.`
+          );
+        }
+      }
       if (rawQuestion.type === "mcq") {
         const options = validatedPayload.options as string[];
         if (

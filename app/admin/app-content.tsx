@@ -2,6 +2,7 @@
 
 import simpleRestProvider from "ra-data-simple-rest";
 import { Admin, Resource } from "react-admin";
+import { GenerateList } from "./generate/list";
 
 import { ChallengeCreate } from "./challenge/create";
 import { ChallengeEdit } from "./challenge/edit";
@@ -65,6 +66,11 @@ const AppContent = () => {
         options={{
           label: "Challenge Options",
         }}
+      />
+            <Resource
+        name="generate"
+        list={GenerateList}
+        options={{ label: "AI Content" }}
       />
     </Admin>
   );

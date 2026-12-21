@@ -160,7 +160,7 @@ export const POST = async (req: NextRequest) => {
         extractedText = rawText;
       }
 
-      topics = splitChapterText(extractedText);
+            topics = splitChapterText(extractedText, { maxChunkChars: 7000 });
     } else {
       const body = await req.json();
       const parsed = jsonRequestSchema.safeParse(body);
@@ -181,7 +181,7 @@ export const POST = async (req: NextRequest) => {
       if (parsed.data.topics && parsed.data.topics.length > 0) {
         topics = parsed.data.topics;
       } else if (parsed.data.text && parsed.data.text.trim()) {
-        topics = splitChapterText(parsed.data.text);
+               topics = splitChapterText(parsed.data.text, { maxChunkChars: 7000 });
       } else {
         return NextResponse.json(
           { error: "Provide either non-empty text or topics." },
