@@ -15,7 +15,6 @@ import { useHeartsModal } from "@/store/use-hearts-modal";
 
 import { Footer } from "./footer";
 import { Header } from "./header";
-import { ListenButton } from "./listen-button";
 import { ResultCard } from "./result-card";
 
 type QuestionView = { id: number; type: string; view: unknown };
@@ -24,7 +23,6 @@ type PlayerStep = {
   id: number;
   title: string;
   theory: string;
-  spoken: string | null;
   formula: string | null;
   primary: QuestionView | null;
   alternative: QuestionView | null;
@@ -57,6 +55,8 @@ export const SciencePlayer = ({
 
   const [heartsLeft, setHeartsLeft] = useState(hearts);
   const [xp, setXp] = useState(0);
+  const [newStreak, setNewStreak] = useState<number | null>(null);
+  const [reward, setReward] = useState(0);
 
   const [stepIndex, setStepIndex] = useState(() => {
     const i = steps.findIndex((s) => !s.completed);
@@ -91,6 +91,27 @@ export const SciencePlayer = ({
           <h1 className="text-lg font-bold text-neutral-700 lg:text-3xl">
             Great job! <br /> You&apos;ve completed the topic.
           </h1>
+
+          {newStreak !== null && (
+            <div className="w-full rounded-2xl border-2 border-orange-300 bg-orange-50 p-5 duration-700 animate-in fade-in zoom-in">
+              <div className="animate-bounce text-6xl" aria-hidden>
+                🔥
+              </div>
+              <p className="text-4xl font-extrabold text-orange-500">
+                {newStreak} day streak!
+              </p>
+              <p className="mt-1 font-bold text-orange-700">
+                {newStreak === 1
+                  ? "Your streak has started. Come back tomorrow!"
+                  : "Boom! Your streak went up. Keep it going!"}
+              </p>
+              {reward > 0 && (
+                <p className="mt-2 text-lg font-bold text-sky-600">
+                  💎 +{reward} diamonds
+                </p>
+              )}
+            </div>
+          )}
 
           <p className="text-neutral-600">
             First-try correct: {firstTryCount} of {steps.length}
@@ -134,15 +155,7 @@ export const SciencePlayer = ({
     question.type === "fill_blank"
       ? (view.text_with_blank ?? "")
       : (view.question ?? "");
-const questionSpeech =
-    question.type === "mcq"
-      ? [
-          view.question,
-          ...(view.options ?? []).map((o, i) => `Option ${i + 1}. ${o}`),
-        ]
-          .filter(Boolean)
-          .join(". ")
-      : title;
+
   const hasAnswer =
     question.type === "mcq"
       ? selectedIndex !== undefined
@@ -196,6 +209,8 @@ const questionSpeech =
           setExplanation(res.explanation);
           setHeartsLeft(res.hearts);
           setXp((n) => n + res.pointsEarned);
+          if (res.newStreak) setNewStreak(res.newStreak);
+          if (res.diamondsEarned) setReward(res.diamondsEarned);
 
           if (res.isCorrect) {
             void correctControls.play();
@@ -232,10 +247,6 @@ const questionSpeech =
               <h1 className="text-center text-lg font-bold text-neutral-700 lg:text-start lg:text-3xl">
                 {step.title}
               </h1>
-              <ListenButton
-                key={`theory-${step.id}`}
-                text={step.spoken ?? step.theory}
-              />
               <div className="whitespace-pre-wrap text-neutral-700 lg:text-lg">
                 {step.theory}
               </div>
@@ -280,7 +291,7 @@ const questionSpeech =
             <h1 className="text-center text-lg font-bold text-neutral-700 lg:text-start lg:text-3xl">
               {title}
             </h1>
-       <ListenButton key={`q-${question.id}`} text={questionSpeech} />
+
             <div>
               {question.type === "mcq" && (
                 <div className="grid gap-2">
@@ -358,7 +369,7 @@ const questionSpeech =
               >
                 Review theory
               </button>
-              
+
               {status === "wrong" && wrongCount >= 3 && (
                 <button
                   type="button"

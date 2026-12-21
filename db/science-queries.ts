@@ -103,8 +103,6 @@ export const getScienceLearnData = cache(async () => {
       };
     });
 
-  const activeTopicId = topicsWithStatus.find((t) => !t.completed)?.id;
-
   const units = chapterRows
     .map((ch) => ({
       id: ch.id,
@@ -114,6 +112,11 @@ export const getScienceLearnData = cache(async () => {
       lessons: topicsWithStatus.filter((t) => t.chapterId === ch.id),
     }))
     .filter((u) => u.lessons.length > 0);
+
+  // Chapter by chapter: finish every tile in one before the next one opens.
+  const activeTopicId = units
+    .flatMap((u) => u.lessons)
+    .find((t) => !t.completed)?.id;
 
   return { subject, units, activeTopicId };
 });

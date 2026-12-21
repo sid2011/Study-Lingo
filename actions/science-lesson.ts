@@ -1,7 +1,7 @@
 "use server";
 
 import { auth } from "@clerk/nextjs/server";
-import { and, count, eq } from "drizzle-orm";
+import { and, count, eq, isNull, ne, or, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 import db from "@/db/drizzle";
@@ -15,6 +15,7 @@ import {
   userProgress,
 } from "@/db/schema";
 import { getHandler } from "@/lib/science-handlers";
+import { indiaDate, nextStreak } from "@/lib/streak";
 
 const POINTS_PER_STEP = 10;
 
@@ -129,6 +130,40 @@ export const submitScienceAnswer = async (
       .where(eq(userProgress.userId, userId));
   }
 
+  // The first correct answer of the day extends the streak.
+  let diamondsEarned = 0;
+  let newStreak: number | null = null;
+  const today = indiaDate(new Date());
+
+  if (isCorrect && progress.lastActiveDate !== today) {
+    const next = nextStreak(progress.streak, progress.lastActiveDate, today);
+
+    // The date condition stops two quick answers from paying twice.
+    const updated = await db
+      .update(userProgress)
+      .set({
+        streak: next.streak,
+        bestStreak: Math.max(progress.bestStreak, next.streak),
+        lastActiveDate: today,
+        diamonds: sql`${userProgress.diamonds} + ${next.diamonds}`,
+      })
+      .where(
+        and(
+          eq(userProgress.userId, userId),
+          or(
+            isNull(userProgress.lastActiveDate),
+            ne(userProgress.lastActiveDate, today)
+          )
+        )
+      )
+      .returning({ userId: userProgress.userId });
+
+    if (updated.length > 0) {
+      diamondsEarned = next.diamonds;
+      newStreak = next.streak;
+    }
+  }
+
   revalidatePath("/learn");
   revalidatePath("/quests");
   revalidatePath("/leaderboard");
@@ -140,5 +175,7 @@ export const submitScienceAnswer = async (
     explanation: row.question.explanation,
     hearts: newHearts,
     pointsEarned,
+    diamondsEarned,
+    newStreak,
   };
 };

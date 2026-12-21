@@ -147,6 +147,10 @@ export const userProgress = pgTable("user_progress", {
   }),
   hearts: integer("hearts").notNull().default(MAX_HEARTS),
   points: integer("points").notNull().default(0),
+  streak: integer("streak").notNull().default(0),
+  bestStreak: integer("best_streak").notNull().default(0),
+  lastActiveDate: text("last_active_date"), // YYYY-MM-DD, India time
+  diamonds: integer("diamonds").notNull().default(0),
 });
 
 export const userProgressRelations = relations(userProgress, ({ one }) => ({
