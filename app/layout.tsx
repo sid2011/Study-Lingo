@@ -37,6 +37,7 @@ export default function RootLayout({
       afterSignOutUrl="/"
     >
       <html lang="en">
+        <meta name="google-site-verification" content="S1_87vLa_N-nuslYtPtXvh6PBGqfij3WAmYhY2xobvY" />
         <body className={font.className}>
           <Toaster theme="light" richColors closeButton />
           <ExitModal />
