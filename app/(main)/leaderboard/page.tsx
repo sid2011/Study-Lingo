@@ -9,6 +9,7 @@ import { StickyWrapper } from "@/components/sticky-wrapper";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { UserProgress } from "@/components/user-progress";
+import { getActiveSubjectCard } from "@/db/active-subject";
 import {
   getTopTenUsers,
   getUserProgress,
@@ -28,7 +29,11 @@ const LeaderboardPage = async () => {
     leaderboardData,
   ]);
 
-  if (!userProgress || !userProgress.activeCourse) redirect("/courses");
+  const activeSubject = await getActiveSubjectCard(
+    userProgress?.activeSubjectId
+  );
+
+  if (!userProgress || !activeSubject) redirect("/courses");
 
   const isPro = !!userSubscription?.isActive;
 
@@ -36,7 +41,7 @@ const LeaderboardPage = async () => {
     <div className="flex flex-row-reverse gap-[48px] px-6">
       <StickyWrapper>
         <UserProgress
-          activeCourse={userProgress.activeCourse}
+          activeCourse={activeSubject}
           hearts={userProgress.hearts}
           points={userProgress.points}
           hasActiveSubscription={isPro}

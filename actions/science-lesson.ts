@@ -21,7 +21,7 @@ const POINTS_PER_STEP = 10;
 
 export const submitScienceAnswer = async (
   questionId: number,
-  answer: unknown
+  answer: Record<string, unknown> | unknown[] | string | number | boolean | null
 ) => {
   const { userId } = await auth();
 
@@ -84,11 +84,16 @@ export const submitScienceAnswer = async (
     .where(and(eq(attempts.userId, userId), eq(attempts.stepId, stepId)));
 
       const attemptsBefore = Number(previous?.value ?? 0);
+  const attemptAnswer: Record<string, unknown> =
+    typeof answer === "object" && answer !== null && !Array.isArray(answer)
+      ? answer
+      : { value: answer };
+
   await db.insert(attempts).values({
     userId,
     questionId,
     stepId,
-    answer,
+    answer: attemptAnswer,
     isCorrect,
     attemptNumber: Number(previous?.value ?? 0) + 1,
   });

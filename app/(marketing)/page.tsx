@@ -1,4 +1,4 @@
-import {
+﻿import {
   ClerkLoaded,
   ClerkLoading,
   SignInButton,
@@ -20,7 +20,7 @@ export default function MarketingPage() {
 
       <div className="flex flex-col items-center gap-y-8">
         <h1 className="max-w-[480px] text-center text-xl font-bold text-neutral-600 lg:text-3xl">
-          Learn, practice and master new languages with Lingo.
+          Learn, practice and master your Standard 9 science lessons with Lingo.
         </h1>
 
         <div className="flex w-full max-w-[330px] flex-col items-center gap-y-3">

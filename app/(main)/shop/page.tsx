@@ -6,6 +6,7 @@ import { FeedWrapper } from "@/components/feed-wrapper";
 import { Quests } from "@/components/quests";
 import { StickyWrapper } from "@/components/sticky-wrapper";
 import { UserProgress } from "@/components/user-progress";
+import { getActiveSubjectCard } from "@/db/active-subject";
 import { getUserProgress, getUserSubscription } from "@/db/queries";
 
 import { Items } from "./items";
@@ -21,7 +22,11 @@ const ShopPage = async () => {
     userSubscriptionData,
   ]);
 
-  if (!userProgress || !userProgress.activeCourse) redirect("/courses");
+  const activeSubject = await getActiveSubjectCard(
+    userProgress?.activeSubjectId
+  );
+
+  if (!userProgress || !activeSubject) redirect("/courses");
 
   const isPro = !!userSubscription?.isActive;
 
@@ -29,7 +34,7 @@ const ShopPage = async () => {
     <div className="flex flex-row-reverse gap-[48px] px-6">
       <StickyWrapper>
         <UserProgress
-          activeCourse={userProgress.activeCourse}
+          activeCourse={activeSubject}
           hearts={userProgress.hearts}
           points={userProgress.points}
           hasActiveSubscription={isPro}
