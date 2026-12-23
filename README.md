@@ -1,336 +1,127 @@
-<a name="readme-top"></a>
+# Study Lingo
 
-# Lingo - Interactive platform for language learning.
+A gamified study app for school science (Physics, Chemistry and Biology).
+Each topic is split into short steps: a small theory card, then one question
+about that theory. Students earn XP, daily streaks and diamonds, and can listen
+to the explanations. Lessons are generated once from textbook chapters with
+Gemini, reviewed by an admin, and then published.
 
-![Lingo - Interactive platform for language learning.](/.github/images/img_main.png "Lingo - Interactive platform for language learning.")
+Built for students who find studying hard, so the steps are small and the
+feedback is immediate.
 
-[![Ask Me Anything!](https://flat.badgen.net/static/Ask%20me/anything?icon=github&color=black&scale=1.01)](https://github.com/sanidhyy "Ask Me Anything!")
-[![GitHub license](https://flat.badgen.net/github/license/sanidhyy/duolingo-clone?icon=github&color=black&scale=1.01)](https://github.com/sanidhyy/duolingo-clone/blob/main/LICENSE "GitHub license")
-[![Maintenance](https://flat.badgen.net/static/Maintained/yes?icon=github&color=black&scale=1.01)](https://github.com/sanidhyy/duolingo-clone/commits/main "Maintenance")
-[![GitHub branches](https://flat.badgen.net/github/branches/sanidhyy/duolingo-clone?icon=github&color=black&scale=1.01)](https://github.com/sanidhyy/duolingo-clone/branches "GitHub branches")
-[![Github commits](https://flat.badgen.net/github/commits/sanidhyy/duolingo-clone?icon=github&color=black&scale=1.01)](https://github.com/sanidhyy/duolingo-clone/commits "Github commits")
-[![GitHub issues](https://flat.badgen.net/github/issues/sanidhyy/duolingo-clone?icon=github&color=black&scale=1.01)](https://github.com/sanidhyy/duolingo-clone/issues "GitHub issues")
-[![GitHub pull requests](https://flat.badgen.net/github/prs/sanidhyy/duolingo-clone?icon=github&color=black&scale=1.01)](https://github.com/sanidhyy/duolingo-clone/pulls "GitHub pull requests")
-[![Vercel status](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://lingo-clone.vercel.app/ "Vercel status")
+Live app: https://study-lingo.vercel.app
 
-<!-- Table of Contents -->
-<details>
+## Features
+<p align="center">
+  <img src=".github/images/home.png" alt="Home page" width="48%" />
+  <img src=".github/images/lesson.png" alt="Lesson page" width="48%" />
+</p>
+- Short theory steps, each followed by one practice question
+- Question types: multiple choice, fill in the blank, numeric (with unit and tolerance)
+- Answers are checked on the server; correct answers are never sent to the browser early
+- Hearts, XP, daily streak, and diamond rewards at streak milestones (7, 14, 28, 50, 100 and 200 days)
+- "Listen" button that reads theory and questions aloud (browser speech, free)
+- Sounds for right and wrong answers, confetti on finishing a topic
+- Works on phones, tablets and desktops (stats bar on small screens)
+- Admin panel at `/admin` for generating lessons from textbook chapters,
+  reviewing drafts and publishing them
 
-<summary>
+## How lessons are made
 
-# :notebook_with_decorative_cover: Table of Contents
+1. The admin uploads a chapter PDF and picks the subject, language and page range.
+2. The app cuts the pages into pieces of about 3 pages.
+3. Each piece is sent to Gemini once, and the result is saved as a **draft**.
+4. The admin reviews the draft and publishes it.
+5. Students only ever see published content. Gemini is never called when a student studies.
 
-</summary>
+The same pipeline can be run from the command line:
 
-- [Folder Structure](#bangbang-folder-structure)
-- [Getting Started](#toolbox-getting-started)
-- [Screenshots](#camera-screenshots)
-- [Tech Stack](#gear-tech-stack)
-- [Stats](#wrench-stats)
-- [Contribute](#raised_hands-contribute)
-- [Acknowledgements](#gem-acknowledgements)
-- [Buy Me a Coffee](#coffee-buy-me-a-coffee)
-- [Follow Me](#rocket-follow-me)
-- [Learn More](#books-learn-more)
-- [Deploy on Vercel](#page_with_curl-deploy-on-vercel)
-- [Give A Star](#star-give-a-star)
-- [Star History](#star2-star-history)
-- [Give A Star](#star-give-a-star)
-
-</details>
-
-## :bangbang: Folder Structure
-
-Here is the folder structure of this app.
-
-<!--- FOLDER_STRUCTURE_START --->
 ```bash
-duolingo-clone/
-  |- actions/
-    |-- challenge-progress.ts
-    |-- user-progress.ts
-    |-- user-subscription.ts
-  |- app/
-    |-- (auth)/
-    |-- (main)/
-    |-- (marketing)/
-    |-- admin/
-    |-- api/
-    |-- lesson/
-    |-- apple-icon.png
-    |-- favicon.ico
-    |-- globals.css
-    |-- icon1.png
-    |-- icon2.png
-    |-- layout.tsx
-  |- components/
-    |-- modals/
-    |-- ui/
-    |-- banner.tsx
-    |-- feed-wrapper.tsx
-    |-- mobile-header.tsx
-    |-- mobile-sidebar.tsx
-    |-- promo.tsx
-    |-- quests.tsx
-    |-- sidebar-item.tsx
-    |-- sidebar.tsx
-    |-- sticky-wrapper.tsx
-    |-- user-progress.tsx
-  |- config/
-    |-- index.ts
-  |- db/
-    |-- drizzle.ts
-    |-- queries.ts
-    |-- schema.ts
-  |- lib/
-    |-- admin.ts
-    |-- stripe.ts
-    |-- utils.ts
-  |- public/
-  |- scripts/
-    |-- prod.ts
-  |- store/
-    |-- use-exit-modal.ts
-    |-- use-hearts-modal.ts
-    |-- use-practice-modal.ts
-  |- .env.example
-  |- .env/.env.local
-  |- .gitignore
-  |- .prettierignore
-  |- .prettierrc.json
-  |- components.json
-  |- constants.ts
-  |- drizzle.config.ts
-  |- environment.d.ts
-  |- eslint.config.mjs
-  |- next.config.ts
-  |- package.json
-  |- pnpm-lock.yaml
-  |- pnpm-workspace.yaml
-  |- postcss.config.js
-  |- proxy.ts
-  |- tailwind.config.ts
-  |- tsconfig.json
-  |- vercel.ts
+pnpm generate --chapter new:"Work and Energy" --file "./textbooks/physics/textbook.pdf" --from 30 --to 38 --lang en --syllabus "Standard 9" --pages-per-chunk 3
 ```
-<!--- FOLDER_STRUCTURE_END --->
 
-<br />
+Put textbooks in `textbooks/physics`, `textbooks/chemistry` or `textbooks/biology`.
+The folder name decides the subject, so a chapter cannot end up in the wrong subject.
+The `textbooks` folder is ignored by git. Do not commit textbook files.
 
-## :toolbox: Getting Started
+## Tech stack
 
-1. Make sure **Git** and **NodeJS** is installed.
-2. Clone this repository to your local computer.
-3. Create `.env.local` file in **root** directory.
-4. Contents of `.env.local`:
+Next.js (App Router), React, TypeScript, Tailwind CSS, Drizzle ORM,
+PostgreSQL on Neon, Clerk (authentication), react-admin (admin panel),
+Google Gemini (content generation), Jest, Vercel.
+
+## Getting started
+
+1. Install Git, Node.js 22 and pnpm.
+2. Clone the repository and run `pnpm install`.
+3. Create `.env.local` in the project root:
 
 ```env
-# .env.local
-
-# disabled telemetry
+# disable telemetry
 DO_NOT_TRACK="1"
 NEXT_TELEMETRY_DISABLED="1"
 CLERK_TELEMETRY_DISABLED="1"
 
-# clerk auth keys
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
-CLERK_SECRET_KEY=sk_test_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+# Clerk authentication
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
+CLERK_SECRET_KEY=sk_test_...
 
-# neon db uri
-DATABASE_URL="postgresql://<user>:<password>@<host>:<post>/lingo?sslmode=require"
+# Neon PostgreSQL
+DATABASE_URL="postgresql://<user>:<password>@<host>/<db>?sslmode=require"
 
-# stripe api key and webhook
-STRIPE_API_SECRET_KEY=sk_test_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
-STRIPE_WEBHOOK_SECRET=whsec_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+# Stripe (only if you use the shop)
+STRIPE_API_SECRET_KEY=sk_test_...
+STRIPE_WEBHOOK_SECRET=whsec_...
 
-# public app url
+# public app URL
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 
-# clerk admin user id(s) separated by comma (,)
-CLERK_ADMIN_IDS="user_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-# or CLERK_ADMIN_IDS="user_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx, user_xxxxxxxxxxxxxxxxxxxxxx" for multiple admins.
+# Clerk user ids that may use /admin, separated by commas
+CLERK_ADMIN_IDS="user_xxx"
 
+# Gemini (server side only, never expose these to the browser)
+GEMINI_API_KEY=...
+GEMINI_MODEL=...
 ```
 
-5. Obtain Clerk Authentication Keys
-   1. **Source**: Clerk Dashboard or Settings Page
-   2. **Procedure**:
-      - Log in to your Clerk account.
-      - Navigate to the dashboard or settings page.
-      - Look for the section related to authentication keys.
-      - Copy the `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` provided in that section.
+4. Create the tables: `pnpm db:push`
+5. Start the app: `pnpm dev`
 
-6. Retrieve Neon Database URI
-   1. **Source**: Database Provider (e.g., Neon, PostgreSQL)
-   2. **Procedure**:
-      - Access your database provider's platform or configuration.
-      - Locate the database connection details.
-      - Replace `<user>`, `<password>`, `<host>`, and `<port>` placeholders in the URI with your actual database credentials.
-      - Ensure to include `?sslmode=require` at the end of the URI for SSL mode requirement.
+Use a separate Neon branch for development, so test data never touches the live database.
 
-7. Fetch Stripe API Key and Webhook Secret
-   1. **Source**: Stripe Dashboard
-   2. **Procedure**:
-      - Log in to your Stripe account.
-      - Navigate to the dashboard or API settings.
-      - Find the section related to API keys and webhook secrets.
-      - Copy the `STRIPE_API_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`.
+### Commands
 
-8. Specify Public App URL
-   1. **Procedure**:
-      - Replace `http://localhost:3000` with the URL of your deployed application.
+| Command | What it does |
+| --- | --- |
+| `pnpm dev` | Start the app locally |
+| `pnpm build` | Production build |
+| `pnpm test` | Run the unit tests |
+| `pnpm exec tsc --noEmit` | Type check |
+| `pnpm db:push` | Apply the schema to the database |
+| `pnpm db:studio` | Browse the database |
+| `pnpm generate` | Generate draft lessons from a textbook PDF |
+| `pnpm seed` | Add the small demo science course (for testing only) |
 
-9. Identify Clerk Admin User IDs
-   1. **Source**: Clerk Dashboard or Settings Page
-   2. **Procedure**:
-      - Log in to your Clerk account.
-      - Navigate to the dashboard or settings page.
-      - Find the section related to admin user IDs.
-      - Copy the user IDs provided, ensuring they are separated by commas and spaces.
+**Warning:** `pnpm db:prod` is the original template's seed script. It deletes
+and recreates the course tables. Never run it against a database that holds real data.
 
-10. Save and Secure:
-    - Save the changes to the `.env.local` file.
+## Security notes
 
-11. Install Project Dependencies using `pnpm install`.
+- Every admin API route checks `getIsAdmin()` on the server.
+- Admin ids are set in `CLERK_ADMIN_IDS`. Keep it non-empty.
+- Keep `.env.local` out of git. Never put the Gemini key in client code.
+- Correct answers and explanations are returned only after a student submits an answer.
 
-12. Run the Seed Script:
+## Acknowledgements
 
-In the same terminal, run the following command to execute the seed script:
+This project started from the open source Duolingo clone by
+[Sanidhya Kumar Verma](https://github.com/sanidhyy/duolingo-clone), which
+follows the tutorial by [Code with Antonio](https://codewithantonio.com/).
+It is used under the MIT license (see `LICENSE`).
 
-```bash
-pnpm run db:push && pnpm run db:prod
-```
+Assets: [Kenney](https://kenney.nl/), [Freesound](https://freesound.org/),
+[Flagpack](https://flagpack.xyz/).
 
-This command uses `tsx` to execute the Typescript file (`scripts/prod.ts`) and writes challenges data in database.
+## License
 
-13. Verify Data in Database:
-
-Once the script completes, check your database to ensure that the challenges data has been successfully seeded.
-
-14. Now app is fully configured 👍 and you can start using this app using either one of `pnpm dev`.
-
-**NOTE:** Please make sure to keep your API keys and configuration values secure and do not expose them publicly.
-
-### :raising_hand: Need Help?
-
-If you run into issues during installation or setup:
-
-- **GitHub Discussions** — [Open a Q&A discussion](https://github.com/sanidhyy/duolingo-clone/discussions/new?category=q-a) for setup and troubleshooting help.
-- **Email** — [sanidhyyy@gmail.com](mailto:sanidhyyy@gmail.com)
-- **Discord** — `@sanidhyy`
-
-## :camera: Screenshots
-
-![Modern UI/UX](/.github/images/img1.png "Modern UI/UX")
-
-![Quests](/.github/images/img2.png "Quests")
-
-![Shop](/.github/images/img3.png "Shop")
-
-## :gear: Tech Stack
-
-[![React JS](https://skillicons.dev/icons?i=react "React JS")](https://react.dev/ "React JS") [![Next JS](https://skillicons.dev/icons?i=next "Next JS")](https://nextjs.org/ "Next JS") [![Typescript](https://skillicons.dev/icons?i=ts "Typescript")](https://www.typescriptlang.org/ "Typescript") [![Tailwind CSS](https://skillicons.dev/icons?i=tailwind "Tailwind CSS")](https://tailwindcss.com/ "Tailwind CSS") [![Vercel](https://skillicons.dev/icons?i=vercel "Vercel")](https://vercel.app/ "Vercel") [![Postgresql](https://skillicons.dev/icons?i=postgres "Postgresql")](https://www.postgresql.org/ "Postgresql")
-
-## :wrench: Stats
-
-[![Stats for Lingo](/.github/images/stats.svg "Stats for Lingo")](https://pagespeed.web.dev/analysis?url=https://lingo-clone.vercel.app/ "Stats for Lingo")
-
-## :raised_hands: Contribute
-
-You might encounter some bugs while using this app. You are more than welcome to contribute. Just submit changes via pull request and I will review them before merging. Make sure you follow community guidelines.
-
-## :gem: Acknowledgements
-
-Useful resources and dependencies that are used in Lingo.
-
-- Special Thanks to Code with Antonio: https://codewithantonio.com/
-- Kenney Assets: https://kenney.nl/
-- Freesound: https://freesound.org/
-- Elevenlabs AI: https://elevenlabs.io/
-- Flagpack: https://flagpack.xyz/
-
-<!--- DEPENDENCIES_START --->
-- [@clerk/nextjs](https://www.npmjs.com/package/@clerk/nextjs): ^7.9.25
-- [@neondatabase/serverless](https://www.npmjs.com/package/@neondatabase/serverless): ^1.2.0
-- [@radix-ui/react-avatar](https://www.npmjs.com/package/@radix-ui/react-avatar): ^1.3.1
-- [@radix-ui/react-dialog](https://www.npmjs.com/package/@radix-ui/react-dialog): ^1.3.1
-- [@radix-ui/react-progress](https://www.npmjs.com/package/@radix-ui/react-progress): ^1.2.1
-- [@radix-ui/react-separator](https://www.npmjs.com/package/@radix-ui/react-separator): ^1.2.0
-- [@radix-ui/react-slot](https://www.npmjs.com/package/@radix-ui/react-slot): ^1.5.0
-- [@types/node](https://www.npmjs.com/package/@types/node): ^26.6.6
-- [@types/react](https://www.npmjs.com/package/@types/react): ^19
-- [@types/react-dom](https://www.npmjs.com/package/@types/react-dom): ^19
-- [@vercel/config](https://www.npmjs.com/package/@vercel/config): ^0.13.0
-- [autoprefixer](https://www.npmjs.com/package/autoprefixer): ^10.6.1
-- [class-variance-authority](https://www.npmjs.com/package/class-variance-authority): ^0.7.1
-- [clsx](https://www.npmjs.com/package/clsx): ^2.1.0
-- [dotenv](https://www.npmjs.com/package/dotenv): ^18.0.1
-- [drizzle-kit](https://www.npmjs.com/package/drizzle-kit): ^0.31.11
-- [drizzle-orm](https://www.npmjs.com/package/drizzle-orm): ^0.45.4
-- [eslint](https://www.npmjs.com/package/eslint): ^9
-- [eslint-config-next](https://www.npmjs.com/package/eslint-config-next): 16.4.5
-- [eslint-config-prettier](https://www.npmjs.com/package/eslint-config-prettier): ^10.1.8
-- [lucide-react](https://www.npmjs.com/package/lucide-react): ^1.73.0
-- [next](https://www.npmjs.com/package/next): ^16.4.6
-- [pg](https://www.npmjs.com/package/pg): ^8.23.1
-- [postcss](https://www.npmjs.com/package/postcss): ^8
-- [prettier](https://www.npmjs.com/package/prettier): ^3.10.1
-- [prettier-plugin-tailwindcss](https://www.npmjs.com/package/prettier-plugin-tailwindcss): ^0.8.0
-- [ra-data-simple-rest](https://www.npmjs.com/package/ra-data-simple-rest): ^5.15.3
-- [react](https://www.npmjs.com/package/react): ^19.3.1
-- [react-admin](https://www.npmjs.com/package/react-admin): ^5.15.4
-- [react-circular-progressbar](https://www.npmjs.com/package/react-circular-progressbar): ^2.2.0
-- [react-confetti](https://www.npmjs.com/package/react-confetti): ^6.4.0
-- [react-dom](https://www.npmjs.com/package/react-dom): ^19.3.1
-- [react-use](https://www.npmjs.com/package/react-use): ^17.6.1
-- [sonner](https://www.npmjs.com/package/sonner): ^2.0.8
-- [stripe](https://www.npmjs.com/package/stripe): ^23.1.0
-- [tailwind-merge](https://www.npmjs.com/package/tailwind-merge): ^3.7.0
-- [tailwindcss](https://www.npmjs.com/package/tailwindcss): ^3.4.19
-- [tailwindcss-animate](https://www.npmjs.com/package/tailwindcss-animate): ^1.0.7
-- [tsx](https://www.npmjs.com/package/tsx): ^4.23.15
-- [typescript](https://www.npmjs.com/package/typescript): ^6
-- [zustand](https://www.npmjs.com/package/zustand): ^5.1.0
-
-<!--- DEPENDENCIES_END --->
-
-## :coffee: Buy Me a Coffee
-
-[<img src="https://img.shields.io/badge/Buy_Me_A_Coffee-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black" width="200" />](https://www.buymeacoffee.com/sanidhy "Buy me a Coffee")
-
-## :rocket: Follow Me
-
-[![Follow Me](https://img.shields.io/github/followers/sanidhyy?style=social&label=Follow&maxAge=2592000)](https://github.com/sanidhyy "Follow Me")
-[![Tweet about this project](https://img.shields.io/twitter/url?style=social&url=https%3A%2F%2Fx.com%2F_sanidhyy)](https://x.com/intent/tweet?text=Check+out+this+amazing+app:&url=https%3A%2F%2Fgithub.com%2Fsanidhyy%2Fduolingo-clone "Tweet about this project")
-
-## :books: Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## :page_with_curl: Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
-
-## :star: Give A Star
-
-You can also give this repository a star to show more people and they can use this repository.
-
-## :star2: Star History
-
-<a href="https://star-history.com/#sanidhyy/duolingo-clone&Timeline">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=sanidhyy/duolingo-clone&type=Timeline&theme=dark" />
-  <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=sanidhyy/duolingo-clone&type=Timeline" />
-  <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=sanidhyy/duolingo-clone&type=Timeline" />
-</picture>
-</a>
-
-<br />
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+MIT. See `LICENSE`.
