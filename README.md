@@ -13,8 +13,8 @@ Live app: https://study-lingo.vercel.app
 
 ## Features
 <p align="center">
-  <img src=".github/images/home.png" alt="Home page" width="48%" />
-  <img src=".github/images/lesson.png" alt="Lesson page" width="48%" />
+  <img src=".github/images/home_screenshot.png" alt="Home page" width="48%" />
+  <img src=".github/images/lesson_screenshot.png" alt="Lesson page" width="48%" />
 </p>
 - Short theory steps, each followed by one practice question
 - Question types: multiple choice, fill in the blank, numeric (with unit and tolerance)
