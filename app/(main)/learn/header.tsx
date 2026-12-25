@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
+import { PushNotificationToggle } from "@/components/push-notification-toggle";
 import { Button } from "@/components/ui/button";
 
 type HeaderProps = {
@@ -17,7 +18,9 @@ export const Header = ({ title }: HeaderProps) => {
       </Link>
 
       <h1 className="text-lg font-bold">{title}</h1>
-      <div aria-hidden />
+      <div className="flex w-[44px] justify-end">
+        <PushNotificationToggle variant="icon" className="lg:hidden" />
+      </div>
     </div>
   );
 };

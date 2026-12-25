@@ -11,6 +11,7 @@ import { ResultCard } from "./result-card";
 import { ListenButton } from "./listen-button";
 
 import { submitScienceAnswer } from "@/actions/science-lesson";
+import { PostLessonPushPrompt } from "@/components/post-lesson-push-prompt";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useHeartsModal } from "@/store/use-hearts-modal";
@@ -125,6 +126,8 @@ export const SciencePlayer = ({
               value={hasActiveSubscription ? Infinity : heartsLeft}
             />
           </div>
+
+          <PostLessonPushPrompt />
         </div>
 
         <footer className="h-[100px] border-t-2 lg:h-[140px]">

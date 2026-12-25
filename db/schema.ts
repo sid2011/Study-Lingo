@@ -150,6 +150,9 @@ export const userProgress = pgTable("user_progress", {
   streak: integer("streak").notNull().default(0),
   bestStreak: integer("best_streak").notNull().default(0),
   lastActiveDate: text("last_active_date"), // YYYY-MM-DD, India time
+  lastLessonCompletedAt: timestamp("last_lesson_completed_at", {
+    withTimezone: true,
+  }),
   diamonds: integer("diamonds").notNull().default(0),
 });
 
@@ -168,6 +171,34 @@ export const userSubscription = pgTable("user_subscription", {
   stripePriceId: text("stripe_price_id").notNull(),
   stripeCurrentPeriodEnd: timestamp("stripe_current_period_end").notNull(),
 });
+
+// ============================================================
+// Web Push Notifications (daily streak-saver reminders)
+// ============================================================
+
+export const pushSubscriptions = pgTable(
+  "push_subscriptions",
+  {
+    id: serial("id").primaryKey(),
+    // Clerk user ID (no local users table exists in this repo).
+    userId: text("user_id").notNull(),
+    endpoint: text("endpoint").notNull().unique(),
+    p256dh: text("p256dh").notNull(),
+    auth: text("auth").notNull(),
+    currentStreak: integer("current_streak").notNull().default(0),
+    lastLessonCompletedAt: timestamp("last_lesson_completed_at", {
+      withTimezone: true,
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (t) => [index("push_subscriptions_user_id_idx").on(t.userId)]
+);
 
 // ============================================================
 // Phase 1: Science micro-lesson hierarchy (Subject -> Chapter -> Topic -> Step -> Question)

@@ -16,6 +16,14 @@ declare global {
 
       // clerk admin user id(s) separated by comma (,)
       CLERK_ADMIN_IDS: string;
+
+      // web push notifications (VAPID)
+      NEXT_PUBLIC_VAPID_PUBLIC_KEY: string;
+      VAPID_PRIVATE_KEY: string;
+      VAPID_SUBJECT?: string;
+
+      // cron endpoint authorization secret
+      CRON_SECRET: string;
     }
   }
 }

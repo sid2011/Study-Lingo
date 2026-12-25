@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 
 import { FeedWrapper } from "@/components/feed-wrapper";
 import { Promo } from "@/components/promo";
+import { PushNotificationToggle } from "@/components/push-notification-toggle";
 import { Quests } from "@/components/quests";
 import { StickyWrapper } from "@/components/sticky-wrapper";
 import { UserProgress } from "@/components/user-progress";
@@ -39,6 +40,7 @@ export const ScienceLearn = async () => {
         />
 
         {!isPro && <Promo />}
+        <PushNotificationToggle />
         <Quests points={userProgress.points} />
       </StickyWrapper>
       <FeedWrapper>

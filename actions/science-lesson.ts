@@ -8,6 +8,7 @@ import db from "@/db/drizzle";
 import { getUserProgress, getUserSubscription } from "@/db/queries";
 import {
   attempts,
+  pushSubscriptions,
   questions,
   stepProgress,
   steps,
@@ -138,35 +139,61 @@ export const submitScienceAnswer = async (
   // The first correct answer of the day extends the streak.
   let diamondsEarned = 0;
   let newStreak: number | null = null;
-  const today = indiaDate(new Date());
+  const now = new Date();
+  const today = indiaDate(now);
 
-  if (isCorrect && progress.lastActiveDate !== today) {
-    const next = nextStreak(progress.streak, progress.lastActiveDate, today);
+  if (isCorrect) {
+    let latestStreak = progress.streak;
 
-    // The date condition stops two quick answers from paying twice.
-    const updated = await db
-      .update(userProgress)
-      .set({
-        streak: next.streak,
-        bestStreak: Math.max(progress.bestStreak, next.streak),
-        lastActiveDate: today,
-        diamonds: sql`${userProgress.diamonds} + ${next.diamonds}`,
-      })
-      .where(
-        and(
-          eq(userProgress.userId, userId),
-          or(
-            isNull(userProgress.lastActiveDate),
-            ne(userProgress.lastActiveDate, today)
+    if (progress.lastActiveDate !== today) {
+      const next = nextStreak(progress.streak, progress.lastActiveDate, today);
+
+      // The date condition stops two quick answers from paying twice.
+      const updated = await db
+        .update(userProgress)
+        .set({
+          streak: next.streak,
+          bestStreak: Math.max(progress.bestStreak, next.streak),
+          lastActiveDate: today,
+          lastLessonCompletedAt: now,
+          diamonds: sql`${userProgress.diamonds} + ${next.diamonds}`,
+        })
+        .where(
+          and(
+            eq(userProgress.userId, userId),
+            or(
+              isNull(userProgress.lastActiveDate),
+              ne(userProgress.lastActiveDate, today)
+            )
           )
         )
-      )
-      .returning({ userId: userProgress.userId });
+        .returning({ userId: userProgress.userId });
 
-    if (updated.length > 0) {
-      diamondsEarned = next.diamonds;
-      newStreak = next.streak;
+      if (updated.length > 0) {
+        diamondsEarned = next.diamonds;
+        newStreak = next.streak;
+        latestStreak = next.streak;
+      } else {
+        await db
+          .update(userProgress)
+          .set({ lastLessonCompletedAt: now })
+          .where(eq(userProgress.userId, userId));
+      }
+    } else {
+      await db
+        .update(userProgress)
+        .set({ lastLessonCompletedAt: now })
+        .where(eq(userProgress.userId, userId));
     }
+
+    // Keep push subscription metadata in sync with latest completion timestamp and streak.
+    await db
+      .update(pushSubscriptions)
+      .set({
+        lastLessonCompletedAt: now,
+        currentStreak: latestStreak,
+      })
+      .where(eq(pushSubscriptions.userId, userId));
   }
 
   revalidatePath("/learn");

@@ -5,6 +5,7 @@ import { Nunito } from "next/font/google";
 import { ExitModal } from "@/components/modals/exit-modal";
 import { HeartsModal } from "@/components/modals/hearts-modal";
 import { PracticeModal } from "@/components/modals/practice-modal";
+import { ServiceWorkerRegister } from "@/components/service-worker-register";
 import { Toaster } from "@/components/ui/sonner";
 import { siteConfig } from "@/config";
 
@@ -43,6 +44,7 @@ export default function RootLayout({
           <ExitModal />
           <HeartsModal />
           <PracticeModal />
+          <ServiceWorkerRegister />
           {children}
         </body>
       </html>
