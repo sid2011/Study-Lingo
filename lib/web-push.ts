@@ -1,6 +1,7 @@
-import "server-only";
+import 'server-only';
 
-import webpush, { type PushSubscription } from "web-push";
+import * as webpush from 'web-push';
+import type { PushSubscription } from 'web-push';
 
 export type StreakPushPayload = {
   title: string;
