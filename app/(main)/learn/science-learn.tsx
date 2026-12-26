@@ -8,6 +8,7 @@ import { StickyWrapper } from "@/components/sticky-wrapper";
 import { UserProgress } from "@/components/user-progress";
 import { getUserProgress, getUserSubscription } from "@/db/queries";
 import { getScienceLearnData } from "@/db/science-queries";
+import { getSubjectSyllabusSubtitle } from "@/lib/science/subject-meta";
 
 import { Header } from "./header";
 import { ScienceUnit } from "./science-unit";
@@ -44,7 +45,10 @@ export const ScienceLearn = async () => {
         <Quests points={userProgress.points} />
       </StickyWrapper>
       <FeedWrapper>
-        <Header title={data.subject.name} />
+        <Header
+          title={data.subject.name}
+          subtitle={getSubjectSyllabusSubtitle(data.subject.slug)}
+        />
 
         {data.units.length === 0 && (
           <p className="mt-10 text-center text-neutral-500">

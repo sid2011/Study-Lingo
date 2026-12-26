@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Study Lingo",
     short_name: "Study Lingo",
-    description: "Standard 9 science lessons as a game",
+    description: "Class 5 & Class 9 Kerala State Syllabus science lessons as a game",
     start_url: "/learn",
     display: "standalone",
     background_color: "#ffffff",

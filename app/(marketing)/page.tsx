@@ -18,9 +18,13 @@ export default function MarketingPage() {
         <Image src="/hero.svg" alt="Hero" fill />
       </div>
 
-      <div className="flex flex-col items-center gap-y-8">
+      <div className="flex flex-col items-center gap-y-6">
+        <span className="rounded-full border border-green-200 bg-green-50 px-4 py-1 text-xs font-bold text-green-700 lg:text-sm">
+          Kerala State Syllabus · Class 5 & Class 9
+        </span>
+
         <h1 className="max-w-[480px] text-center text-xl font-bold text-neutral-600 lg:text-3xl">
-          Learn, practice and master your Standard 9 science lessons with Lingo.
+          Learn, practice and master your Class 5 & Class 9 science lessons with Lingo.
         </h1>
 
         <div className="flex w-full max-w-[330px] flex-col items-center gap-y-3">
