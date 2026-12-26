@@ -17,6 +17,7 @@ export const GET = async () => {
       id: topics.id,
       title: topics.title,
       status: topics.status,
+      chapterId: chapters.id,
       chapter: chapters.title,
       subject: subjects.name,
     })

@@ -18,7 +18,21 @@ interface Job {
   id: number;
   title: string;
   status: string;
+  subject?: string;
 }
+
+interface LastUpload {
+  subject: string;
+  chapters: string[];
+  jobIds: number[];
+}
+
+const SUBJECT_LABELS: Record<string, string> = {
+  bs: "BS",
+  physics: "Physics",
+  chemistry: "Chemistry",
+  biology: "Biology",
+};
 
 const BASE = "/api/admin/generation";
 
@@ -30,6 +44,8 @@ const primary =
   "rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-40";
 const secondary =
   "rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold hover:bg-slate-50 disabled:opacity-40";
+const danger =
+  "rounded-lg border border-rose-300 bg-rose-50 px-3 py-1.5 text-sm font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-40";
 
 async function api<T>(url: string, body?: unknown, method = "POST"): Promise<T> {
   const res = await fetch(url, {
@@ -51,8 +67,11 @@ export const GenerateList = () => {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [busy, setBusy] = useState(false);
   const [log, setLog] = useState<string[]>([]);
+  const [lastUpload, setLastUpload] = useState<LastUpload | null>(null);
+  const [topicsRefreshKey, setTopicsRefreshKey] = useState(0);
 
   const say = (line: string) => setLog((old) => [...old, line]);
+  const refreshTopics = () => setTopicsRefreshKey((n) => n + 1);
 
   const loadJobs = useCallback(async () => {
     const data = await api<{ jobs: Job[] }>(`${BASE}/unfinished`, undefined, "GET");
@@ -139,13 +158,20 @@ export const GenerateList = () => {
       }
 
       setChapters((old) => old.map((c) => ({ ...c, selected: false })));
+      setLastUpload({
+        subject: SUBJECT_LABELS[subject] ?? subject,
+        chapters: chosen.map((c) => c.title),
+        jobIds,
+      });
 
       for (const jobId of jobIds) {
         if (!(await processJob(jobId))) {
-          say("Stopped. Press Resume to try again.");
+          refreshTopics();
+          say("Stopped. Press Resume to try again, or Reverse to undo.");
           return;
         }
       }
+      refreshTopics();
       say("Finished.");
     });
 
@@ -153,7 +179,64 @@ export const GenerateList = () => {
     run(async () => {
       await api(`${BASE}/jobs/${jobId}/reset`);
       if (await processJob(jobId)) say(`Job ${jobId} finished.`);
+      refreshTopics();
     });
+
+  const reverseJob = (job: Job) => {
+    const confirmed = window.confirm(
+      `Reverse (delete) Job ${job.id}: "${job.title}"${job.subject ? ` (${job.subject})` : ""}?\n\nThis will delete its generated topics and remove the chapter if empty.`
+    );
+    if (!confirmed) return;
+
+    return run(async () => {
+      const result = await api<{
+        deletedTopics: number;
+        chapterDeleted: boolean;
+      }>(`${BASE}/jobs/${job.id}`, undefined, "DELETE");
+      say(
+        `Reversed job ${job.id} (${result.deletedTopics} topic(s) deleted${result.chapterDeleted ? ", empty chapter removed" : ""}).`
+      );
+      setLastUpload((prev) => {
+        if (!prev) return null;
+        const remaining = prev.jobIds.filter((id) => id !== job.id);
+        return remaining.length > 0 ? { ...prev, jobIds: remaining } : null;
+      });
+      refreshTopics();
+    });
+  };
+
+  const reverseLastUpload = () => {
+    if (!lastUpload) return;
+    const confirmed = window.confirm(
+      `Reverse last upload under ${lastUpload.subject}?\n\nChapters:\n- ${lastUpload.chapters.join("\n- ")}\n\nThis will delete the queued jobs, generated topics, and empty chapters.`
+    );
+    if (!confirmed) return;
+
+    return run(async () => {
+      let deletedTopics = 0;
+      let removedChapters = 0;
+
+      for (const jobId of lastUpload.jobIds) {
+        const res = await fetch(`${BASE}/jobs/${jobId}`, { method: "DELETE" });
+        if (res.status === 404) continue;
+        if (!res.ok) {
+          throw new Error(`${res.status}: ${(await res.text()).slice(0, 300)}`);
+        }
+        const result = (await res.json()) as {
+          deletedTopics: number;
+          chapterDeleted: boolean;
+        };
+        deletedTopics += result.deletedTopics;
+        if (result.chapterDeleted) removedChapters += 1;
+      }
+
+      setLastUpload(null);
+      refreshTopics();
+      say(
+        `Reversed last upload (${deletedTopics} topic(s) deleted, ${removedChapters} empty chapter(s) removed).`
+      );
+    });
+  };
 
   const update = (index: number, patch: Partial<Chapter>) =>
     setChapters((old) =>
@@ -263,17 +346,48 @@ export const GenerateList = () => {
         </section>
       )}
 
+      {lastUpload && (
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 shadow-sm">
+          <div className="min-w-0 flex-1 text-sm text-rose-900">
+            <p className="font-semibold">
+              Last upload saved under {lastUpload.subject} ({lastUpload.jobIds.length} chapter(s))
+            </p>
+            <p className="truncate text-xs text-rose-700">
+              {lastUpload.chapters.join(", ")}
+            </p>
+          </div>
+          <button
+            className={danger}
+            disabled={busy}
+            onClick={() => void reverseLastUpload()}
+          >
+            Reverse last upload
+          </button>
+        </section>
+      )}
+
       {jobs.length > 0 && (
         <section className={card}>
           <h2 className={heading}>Unfinished jobs</h2>
           {jobs.map((job) => (
-            <div key={job.id} className="flex items-center justify-between gap-3 border-t border-slate-100 py-2">
+            <div key={job.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 py-2">
               <span className="text-sm">
-                Job {job.id}: {job.title} <span className="text-slate-400">({job.status})</span>
+                Job {job.id}: {job.title}
+                {job.subject && (
+                  <span className="ml-1.5 rounded bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-600">
+                    {job.subject}
+                  </span>
+                )}{" "}
+                <span className="text-slate-400">({job.status})</span>
               </span>
-              <button className={secondary} disabled={busy} onClick={() => void resume(job.id)}>
-                Resume
-              </button>
+              <div className="flex items-center gap-2">
+                <button className={secondary} disabled={busy} onClick={() => void resume(job.id)}>
+                  Resume
+                </button>
+                <button className={danger} disabled={busy} onClick={() => void reverseJob(job)}>
+                  Reverse
+                </button>
+              </div>
             </div>
           ))}
         </section>
@@ -288,7 +402,10 @@ export const GenerateList = () => {
         </section>
       )}
 
-      <PublishTopics />
+      <PublishTopics
+        refreshKey={topicsRefreshKey}
+        onChanged={() => void loadJobs().catch(() => undefined)}
+      />
     </div>
   );
 };
