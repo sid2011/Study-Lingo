@@ -179,6 +179,7 @@ export const GenerateList = () => {
             Subject
             <select className={field} value={subject} onChange={(e) => setSubject(e.target.value)}>
               <option value="bs">BS</option>
+              <option value="bs">SS</option>
               <option value="physics">Physics</option>
               <option value="chemistry">Chemistry</option>
               <option value="biology">Biology</option>
